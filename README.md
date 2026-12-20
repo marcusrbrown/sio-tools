@@ -1,10 +1,11 @@
 # sio-tools
 
-Read PS1 and PS2 controllers on macOS through a Dragon two-port USB adapter.
-The adapter identifies itself as `HuiJia USB GamePad` (`0e8f:3013`).
-The tool reads USB HID input reports and supports rumble on each port. It does not access memory cards.
+Read PS1 and PS2 controllers over USB. Neither path accesses memory cards.
 
-## Build and test
+- The macOS CLI reads both ports of a Dragon USB adapter (`HuiJia USB GamePad`, `0e8f:3013`) and supports rumble.
+- The [Heltec V3 firmware](firmware/heltec_sio/) polls one controller directly and shows the reply on the OLED and USB serial port.
+
+## Build and test the macOS CLI
 
 Use the Xcode Command Line Tools. The tests run without the adapter.
 
