@@ -82,3 +82,30 @@ case "$error" in
     *'Cannot write reports'*) ;;
     *) fail "missing capture error: $error" ;;
 esac
+
+# Inspect the wire bytes without opening the adapter.
+for port in left right; do
+    case "$port" in left) id=01 ;; right) id=02 ;; esac
+    expected="$id 00 00 7f 7f
+$id 00 00 00 00"
+    pulse=$("$cli" --rumble "$port" --dry-run) || fail "cannot preview $port pulse"
+    [ "$pulse" = "$expected" ] || fail "unexpected $port pulse: $pulse"
+    stop=$("$cli" --stop "$port" --dry-run) || fail "cannot preview $port stop"
+    [ "$stop" = "$id 00 00 00 00" ] || fail "unexpected $port stop: $stop"
+done
+
+reject() {
+    rc=0
+    "$cli" "$@" </dev/null >/dev/null 2>&1 || rc=$?
+    [ "$rc" = 2 ] || fail "expected usage error for $* (exit $rc)"
+}
+reject --rumble
+reject --stop
+reject --rumble both
+reject --stop 0
+reject --rumble left --stdin
+reject --raw --rumble right
+reject --stdin --stop left
+reject --rumble left --stop right
+reject --rumble right extra
+reject --dry-run

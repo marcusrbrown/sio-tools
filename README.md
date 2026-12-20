@@ -2,7 +2,7 @@
 
 Read PS1 and PS2 controllers on macOS through a Dragon two-port USB adapter.
 The adapter identifies itself as `HuiJia USB GamePad` (`0e8f:3013`).
-The tool reads USB HID input reports. It does not send commands or access memory cards.
+The tool reads USB HID input reports and supports rumble on each port. It does not access memory cards.
 
 ## Build and test
 
@@ -33,6 +33,22 @@ Each axis ranges from 0 to 255. Resting values can vary around 128.
 `buttons` lists pressed controls by name. In digital mode, the D-pad also drives `lx` and `ly`.
 In analog mode, `hat` shows the D-pad direction instead.
 A dash means no direction or no pressed buttons. `vendor` shows four bits with no known meaning.
+
+## Test rumble
+
+Connect a DualShock 2 and enable Analog mode. Choose `left` or `right` with the logo upright.
+The first command previews the reports without opening USB. The second sends a 300 ms pulse and then stops it.
+
+```sh
+./sio-tools --rumble right --dry-run
+./sio-tools --rumble right
+```
+
+If vibration continues, run `./sio-tools --stop right` for that port. If the stop fails, unplug the adapter.
+A successful command means the adapter accepted the reports, even if the selected port is empty.
+
+Only `--rumble` and `--stop` send reports. They require the tested Dragon report layout.
+The five bytes are the port ID, two zeros, and `7f 7f` for vibration or `00 00` to stop.
 
 ## Capture and replay
 

@@ -7,9 +7,14 @@
 
 static const char usage[] =
     "Usage: sio-tools [--raw] [--stdin]\n"
+    "       sio-tools --rumble left|right [--dry-run]\n"
+    "       sio-tools --stop left|right [--dry-run]\n"
     "Read controller changes from the Dragon USB adapter (0e8f:3013).\n"
-    "  --raw    Print every input report as eight hex bytes.\n"
-    "  --stdin  Read raw reports from standard input instead of USB.\n";
+    "  --raw      Print every input report as eight hex bytes.\n"
+    "  --stdin    Read raw reports from standard input instead of USB.\n"
+    "  --rumble   Send a 300 ms vibration pulse to one port.\n"
+    "  --stop     Stop vibration on one port.\n"
+    "  --dry-run  Print the output reports without opening USB.\n";
 
 static void print_state(const uint8_t *data) {
     static const char *const directions[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
@@ -38,14 +43,18 @@ static void print_state(const uint8_t *data) {
     printf(" vendor=0x%x\n", data[7] >> 4);
 }
 
+void print_hex(const uint8_t *data, size_t length) {
+    for (size_t i = 0; i < length; i++) {
+        printf("%02x%c", data[i], i + 1 == length ? '\n' : ' ');
+    }
+}
+
 bool show_report(struct reader *reader, const uint8_t data[REPORT_SIZE]) {
     if (data[0] != 1 && data[0] != 2) {
         return false;
     }
     if (reader->raw) {
-        for (int i = 0; i < REPORT_SIZE; i++) {
-            printf("%02x%c", data[i], i == REPORT_SIZE - 1 ? '\n' : ' ');
-        }
+        print_hex(data, REPORT_SIZE);
     } else {
         uint8_t *last = reader->last[data[0] - 1];
         if (memcmp(last, data, REPORT_SIZE) == 0) return true;
@@ -101,6 +110,16 @@ static int read_stdin(struct reader *reader) {
 }
 
 int main(int argc, char **argv) {
+    if (argc > 1 && (!strcmp(argv[1], "--rumble") || !strcmp(argv[1], "--stop"))) {
+        bool dry_run = argc == 4 && !strcmp(argv[3], "--dry-run");
+        if ((argc != 3 && !dry_run) || (strcmp(argv[2], "left") && strcmp(argv[2], "right"))) {
+            fputs(usage, stderr);
+            return 2;
+        }
+        uint8_t port = !strcmp(argv[2], "left") ? 1 : 2;
+        return rumble_usb(port, !strcmp(argv[1], "--rumble"), dry_run);
+    }
+
     struct reader reader = {0};
     bool offline = false;
     for (int i = 1; i < argc; i++) {
