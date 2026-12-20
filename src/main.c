@@ -13,18 +13,25 @@ static const char usage[] =
 
 static void print_state(const uint8_t *data) {
     static const char *const directions[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+    static const char *const button_names[] = {
+        "Triangle", "Circle", "Cross", "Square",
+        "L2", "R2", "L1", "R1",
+        "Select", "Start", "L3", "R3",
+        "DPadUp", "DPadRight", "DPadDown", "DPadLeft",
+    };
     unsigned hat = data[5] & 0xf;
     // The hat and vendor bits bracket a little-endian 16-bit button mask.
     int buttons = (data[5] >> 4) | (data[6] << 4) | ((data[7] & 0xf) << 12);
-    printf("id=%u z=%u rz=%u x=%u y=%u hat=%s buttons=", data[0], data[1],
-           data[2], data[3], data[4], hat < 8 ? directions[hat] : "-");
+    printf("id=%u port=%s lx=%u ly=%u rx=%u ry=%u hat=%s buttons=",
+           data[0], data[0] == 1 ? "left" : "right", data[3], data[4], data[1], data[2],
+           hat < 8 ? directions[hat] : "-");
     if (!buttons) {
         putchar('-');
     }
     const char *separator = "";
-    for (unsigned i = 0; i < 16; i++) {
+    for (size_t i = 0; i < sizeof button_names / sizeof button_names[0]; i++) {
         if (buttons & (1 << i)) {
-            printf("%s%u", separator, i + 1);
+            printf("%s%s", separator, button_names[i]);
             separator = ",";
         }
     }
