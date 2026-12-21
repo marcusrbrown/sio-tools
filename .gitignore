@@ -1,2 +1,5 @@
 /sio-tools
 /firmware/heltec_sio/build/
+/capture.hex
+/capture-*.hex
+/*.sr
