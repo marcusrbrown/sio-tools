@@ -1,0 +1,29 @@
+_extends: .github:common-settings.yaml
+
+repository:
+  name: sio-tools
+  description: Read PlayStation controllers through a Dragon USB adapter on macOS or directly over SIO with a Heltec V3.
+  topics: playstation, ps1, ps2, dualshock, controller, usb, macos, heltec, esp32, c
+  allow_squash_merge: true
+  allow_merge_commit: false
+  allow_rebase_merge: false
+  allow_auto_merge: false
+  delete_branch_on_merge: true
+
+branches:
+  - name: main
+    protection:
+      required_status_checks:
+        strict: true
+        contexts:
+          - macos-cli
+          - portable-checks
+          - Fro Bot
+      enforce_admins: true
+      required_pull_request_reviews:
+        required_approving_review_count: 1
+        dismiss_stale_reviews: true
+        require_code_owner_reviews: false
+      required_conversation_resolution: true
+      restrictions: null
+      required_linear_history: true
