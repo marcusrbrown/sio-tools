@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="908" viewBox="0 0 820 908" role="img" aria-labelledby="dragon-t dragon-d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="dragon-t">Dragon passive logic analyzer tap on the controller extension</title>
+<desc id="dragon-d">The Dragon USB adapter, a normal extension cable and the controller stay connected straight through, with power as usual. A passive tap on the extension takes pins 7, 2, 1, 6 and 9 to analyzer channels CH1 to CH5 and pin 4 to analyzer ground. Pins 3, 5 and 8 are never tapped. No pull-ups are added.</desc>
+<rect width="820" height="908" fill="#ffffff"/>
+<rect x="1" y="1" width="818" height="906" rx="10" fill="#ffffff" stroke="#1b1f24" stroke-width="2"/>
+<text x="30" y="40" font-size="22" font-weight="bold" fill="#1b1f24" text-anchor="start">Dragon passive tap for a logic analyzer</text>
+<text x="30" y="62" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">Analyzer signals plus common ground only. The normal extension still carries power.</text>
+<line x1="200" y1="132.0" x2="260" y2="132.0" stroke="#1b1f24" stroke-width="6"/>
+<line x1="560" y1="132.0" x2="620" y2="132.0" stroke="#1b1f24" stroke-width="6"/>
+<rect x="24" y="84" width="176" height="96" rx="8" fill="#f3f5f8" stroke="#1b1f24" stroke-width="2"/>
+<text x="112.0" y="114" font-size="14" font-weight="bold" fill="#1b1f24" text-anchor="middle">Dragon USB adapter</text>
+<text x="112.0" y="136" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">controller port</text>
+<text x="112.0" y="154" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">supplies power</text>
+<rect x="260" y="84" width="300" height="96" rx="8" fill="#f3f5f8" stroke="#1b1f24" stroke-width="2"/>
+<text x="410.0" y="114" font-size="14" font-weight="bold" fill="#1b1f24" text-anchor="middle">Extension, in place</text>
+<text x="410.0" y="136" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">Keep the controller connected</text>
+<text x="410.0" y="154" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">to the Dragon through the tap.</text>
+<rect x="620" y="84" width="176" height="96" rx="8" fill="#f3f5f8" stroke="#1b1f24" stroke-width="2"/>
+<text x="708.0" y="114" font-size="14" font-weight="bold" fill="#1b1f24" text-anchor="middle">Controller</text>
+<text x="708.0" y="136" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">plugs into the</text>
+<text x="708.0" y="154" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">extension socket</text>
+<text x="272" y="220" font-size="12" font-weight="bold" fill="#4b5563" text-anchor="end">Tap probes, passive</text>
+<circle cx="295" cy="180" r="4.5" fill="#1b1f24"/>
+<line x1="295" y1="180" x2="295" y2="292" stroke="#1b1f24" stroke-width="2"/>
+<text x="295" y="224" font-size="12" font-weight="bold" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">pin 7</text>
+<text x="295" y="238" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">CLK</text>
+<text x="295" y="268" font-size="12" font-weight="bold" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">CH1</text>
+<text x="295" y="282" font-size="12" font-weight="normal" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">D0</text>
+<circle cx="341" cy="180" r="4.5" fill="#1b1f24"/>
+<line x1="341" y1="180" x2="341" y2="292" stroke="#1b1f24" stroke-width="2"/>
+<text x="341" y="224" font-size="12" font-weight="bold" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">pin 2</text>
+<text x="341" y="238" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">CMD</text>
+<text x="341" y="268" font-size="12" font-weight="bold" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">CH2</text>
+<text x="341" y="282" font-size="12" font-weight="normal" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">D1</text>
+<circle cx="387" cy="180" r="4.5" fill="#1b1f24"/>
+<line x1="387" y1="180" x2="387" y2="292" stroke="#1b1f24" stroke-width="2"/>
+<text x="387" y="224" font-size="12" font-weight="bold" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">pin 1</text>
+<text x="387" y="238" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">DATA</text>
+<text x="387" y="268" font-size="12" font-weight="bold" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">CH3</text>
+<text x="387" y="282" font-size="12" font-weight="normal" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">D2</text>
+<circle cx="433" cy="180" r="4.5" fill="#1b1f24"/>
+<line x1="433" y1="180" x2="433" y2="292" stroke="#1b1f24" stroke-width="2"/>
+<text x="433" y="224" font-size="12" font-weight="bold" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">pin 6</text>
+<text x="433" y="238" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">ATT</text>
+<text x="433" y="268" font-size="12" font-weight="bold" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">CH4</text>
+<text x="433" y="282" font-size="12" font-weight="normal" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">D3</text>
+<circle cx="479" cy="180" r="4.5" fill="#1b1f24"/>
+<line x1="479" y1="180" x2="479" y2="292" stroke="#1b1f24" stroke-width="2"/>
+<text x="479" y="224" font-size="12" font-weight="bold" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">pin 9</text>
+<text x="479" y="238" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">ACK</text>
+<text x="479" y="268" font-size="12" font-weight="bold" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">CH5</text>
+<text x="479" y="282" font-size="12" font-weight="normal" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">D4</text>
+<circle cx="525" cy="180" r="4.5" fill="#1b1f24"/>
+<line x1="525" y1="180" x2="525" y2="292" stroke="#1b1f24" stroke-width="4"/>
+<text x="525" y="224" font-size="12" font-weight="bold" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">pin 4</text>
+<text x="525" y="238" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GND</text>
+<text x="525" y="268" font-size="12" font-weight="bold" fill="#0a6b40" text-anchor="middle" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GND</text>
+<rect x="250" y="292" width="320" height="72" rx="8" fill="#eaf4ee" stroke="#1b1f24" stroke-width="2"/>
+<text x="410" y="318" font-size="14" font-weight="bold" fill="#1b1f24" text-anchor="middle">Logic analyzer</text>
+<text x="410" y="338" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">CH1 to CH5 are inputs D0 to D4. Powered by</text>
+<text x="410" y="354" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">its own USB cable, never from the target.</text>
+<polygon points="290,292 300,292 295,299" fill="#1b1f24"/>
+<polygon points="336,292 346,292 341,299" fill="#1b1f24"/>
+<polygon points="382,292 392,292 387,299" fill="#1b1f24"/>
+<polygon points="428,292 438,292 433,299" fill="#1b1f24"/>
+<polygon points="474,292 484,292 479,299" fill="#1b1f24"/>
+<polygon points="520,292 530,292 525,299" fill="#1b1f24"/>
+<text x="24" y="314" font-size="13" font-weight="bold" fill="#1b1f24" text-anchor="start">Not tapped:</text>
+<text x="24" y="334" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">pin 3, motor power</text>
+<text x="24" y="352" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">pin 5, logic power</text>
+<text x="24" y="370" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">pin 8, not used</text>
+<text x="24" y="388" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">any 5 V</text>
+<text x="596" y="314" font-size="13" font-weight="bold" fill="#1b1f24" text-anchor="start">Not added:</text>
+<text x="596" y="334" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">external pull-ups</text>
+<text x="596" y="352" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">power leads to the</text>
+<text x="596" y="370" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">analyzer</text>
+<rect x="24" y="398" width="420" height="228" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="38" y="422" font-size="15" font-weight="bold" fill="#1b1f24" text-anchor="start">Extension socket, mating face</text>
+<text x="38" y="442" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">Use these pin numbers for every tap lead.</text>
+<g transform="translate(24 454)">
+<polygon points="40,0 392,0 392,64 376,80 56,80 40,64" fill="#f3f5f8" stroke="#1b1f24" stroke-width="2"/>
+<line x1="157" y1="10" x2="157" y2="70" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="275" y1="10" x2="275" y2="70" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="64" cy="30" r="13" fill="#1f2a44" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="64" y="35" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+<text x="64" y="62" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">ACK</text>
+<text x="64" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">CH5</text>
+<text x="64" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle"></text>
+<circle cx="98" cy="30" r="13" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="98" y="35" font-size="14" font-weight="bold" fill="#1b1f24" text-anchor="middle">8</text>
+<text x="98" y="62" font-size="11.5" font-weight="bold" fill="#4b5563" text-anchor="middle">OPEN</text>
+<text x="98" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">NO</text>
+<text x="98" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">TAP</text>
+<circle cx="132" cy="30" r="13" fill="#1f2a44" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="132" y="35" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+<text x="132" y="62" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">CLK</text>
+<text x="132" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">CH1</text>
+<text x="132" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle"></text>
+<circle cx="182" cy="30" r="13" fill="#1f2a44" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="182" y="35" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<text x="182" y="62" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">ATT</text>
+<text x="182" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">CH4</text>
+<text x="182" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle"></text>
+<circle cx="216" cy="30" r="13" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="216" y="35" font-size="14" font-weight="bold" fill="#1b1f24" text-anchor="middle">5</text>
+<text x="216" y="62" font-size="11.5" font-weight="bold" fill="#4b5563" text-anchor="middle">VCC</text>
+<text x="216" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">NO</text>
+<text x="216" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">TAP</text>
+<circle cx="250" cy="30" r="13" fill="#1f2a44" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="250" y="35" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<text x="250" y="62" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">GND</text>
+<text x="250" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">GND</text>
+<text x="250" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle"></text>
+<circle cx="300" cy="30" r="13" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="300" y="35" font-size="14" font-weight="bold" fill="#1b1f24" text-anchor="middle">3</text>
+<text x="300" y="62" font-size="11.5" font-weight="bold" fill="#4b5563" text-anchor="middle">OPEN</text>
+<text x="300" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">NO</text>
+<text x="300" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">TAP</text>
+<circle cx="334" cy="30" r="13" fill="#1f2a44" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="334" y="35" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+<text x="334" y="62" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">CMD</text>
+<text x="334" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">CH2</text>
+<text x="334" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle"></text>
+<circle cx="368" cy="30" r="13" fill="#1f2a44" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="368" y="35" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+<text x="368" y="62" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">DATA</text>
+<text x="368" y="100" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle">CH3</text>
+<text x="368" y="113" font-size="11.5" font-weight="bold" fill="#1b1f24" text-anchor="middle"></text>
+</g>
+<text x="234" y="592" font-size="12" font-weight="normal" fill="#1b1f24" text-anchor="middle">Beveled corners DOWN. Pins read 9 8 7 | 6 5 4 | 3 2 1.</text>
+<text x="234" y="610" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">Filled pins are tapped. Dashed pins are not.</text>
+<rect x="460" y="398" width="336" height="228" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="474" y="422" font-size="15" font-weight="bold" fill="#1b1f24" text-anchor="start">Rules</text>
+<text x="474" y="448" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Disconnect all power before rewiring.</text>
+<text x="474" y="467.5" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Tap pins 1, 2, 4, 6, 7 and 9 only.</text>
+<text x="474" y="487.0" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Never tap pin 3, pin 5 or pin 8.</text>
+<text x="474" y="506.5" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">No 5 V. No external pull-ups.</text>
+<text x="474" y="526.0" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Never tie Dragon and Heltec onto the</text>
+<text x="474" y="545.5" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">   same bus, even if only one is plugged in.</text>
+<text x="474" y="565.0" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Heltec wiring is a separate build with its</text>
+<text x="474" y="584.5" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">   own pull-ups. Do not combine the two.</text>
+<text x="24" y="654" font-size="16" font-weight="bold" fill="#1b1f24" text-anchor="start">Tap schedule</text>
+<rect x="24" y="664" width="772" height="26" fill="#1f2a44"/>
+<text x="32" y="682" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="start">Socket pin</text>
+<text x="118" y="682" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="start">Signal</text>
+<text x="348" y="682" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="start">Action</text>
+<text x="598" y="682" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="start">Analyzer</text>
+<rect x="24" y="690" width="772" height="22" fill="#f3f5f8"/>
+<text x="32" y="706" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">1</text>
+<text x="118" y="706" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">DATA, from controller</text>
+<text x="348" y="706" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Tap</text>
+<text x="598" y="706" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">CH3 (D2)</text>
+<rect x="24" y="712" width="772" height="22" fill="#ffffff"/>
+<text x="32" y="728" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">2</text>
+<text x="118" y="728" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">CMD, to controller</text>
+<text x="348" y="728" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Tap</text>
+<text x="598" y="728" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">CH2 (D1)</text>
+<rect x="24" y="734" width="772" height="22" fill="#f3f5f8"/>
+<text x="32" y="750" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">3</text>
+<text x="118" y="750" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">Motor power</text>
+<text x="348" y="750" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">Do not tap</text>
+<text x="598" y="750" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">none</text>
+<rect x="24" y="756" width="772" height="22" fill="#ffffff"/>
+<text x="32" y="772" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">4</text>
+<text x="118" y="772" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Ground</text>
+<text x="348" y="772" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Tap, common ground</text>
+<text x="598" y="772" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">GND</text>
+<rect x="24" y="778" width="772" height="22" fill="#f3f5f8"/>
+<text x="32" y="794" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">5</text>
+<text x="118" y="794" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">Logic power</text>
+<text x="348" y="794" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">Do not tap</text>
+<text x="598" y="794" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">none</text>
+<rect x="24" y="800" width="772" height="22" fill="#ffffff"/>
+<text x="32" y="816" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">6</text>
+<text x="118" y="816" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">ATT, active low</text>
+<text x="348" y="816" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Tap</text>
+<text x="598" y="816" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">CH4 (D3)</text>
+<rect x="24" y="822" width="772" height="22" fill="#f3f5f8"/>
+<text x="32" y="838" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">7</text>
+<text x="118" y="838" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">CLK</text>
+<text x="348" y="838" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Tap</text>
+<text x="598" y="838" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">CH1 (D0)</text>
+<rect x="24" y="844" width="772" height="22" fill="#ffffff"/>
+<text x="32" y="860" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">8</text>
+<text x="118" y="860" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">Not used</text>
+<text x="348" y="860" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">Do not tap</text>
+<text x="598" y="860" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start" font-style="italic">none</text>
+<rect x="24" y="866" width="772" height="22" fill="#f3f5f8"/>
+<text x="32" y="882" font-size="12.5" font-weight="bold" fill="#1b1f24" text-anchor="start">9</text>
+<text x="118" y="882" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">ACK, active low</text>
+<text x="348" y="882" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">Tap</text>
+<text x="598" y="882" font-size="12.5" font-weight="normal" fill="#1b1f24" text-anchor="start">CH5 (D4)</text>
+<rect x="24" y="664" width="772" height="224" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+</svg>

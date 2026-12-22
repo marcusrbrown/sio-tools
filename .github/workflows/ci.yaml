@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash -Eeuo pipefail {0}
+
+jobs:
+  macos-cli:
+    name: macos-cli
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build CLI
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror src/main.c src/macos.c \
+            -framework IOKit -framework CoreFoundation \
+            -o "$RUNNER_TEMP/sio-tools"
+
+      - name: Test CLI without hardware
+        run: sh tests/cli.sh "$RUNNER_TEMP/sio-tools"
+
+  portable-checks:
+    name: portable-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ESP32_INDEX: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Shell syntax and ShellCheck
+        run: |
+          sh -n tests/cli.sh
+          shellcheck tests/cli.sh
+
+      - name: Firmware host tests
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror \
+            tests/heltec.cpp firmware/heltec_sio/inspect.cpp \
+            -o "$RUNNER_TEMP/test-heltec-sio"
+          "$RUNNER_TEMP/test-heltec-sio"
+
+      - name: Set up Arduino CLI
+        uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
+        with:
+          version: 1.5.1
+
+      - name: Install Espressif ESP32 core
+        run: |
+          arduino-cli core update-index --additional-urls "$ESP32_INDEX"
+          arduino-cli core install esp32:esp32@4.0.0 --additional-urls "$ESP32_INDEX"
+
+      - name: Compile Heltec sketch
+        run: |
+          arduino-cli compile \
+            --fqbn esp32:esp32:heltec_wifi_lora_32_V3 \
+            --warnings all \
+            --build-path "$RUNNER_TEMP/heltec-sio-build" \
+            firmware/heltec_sio
