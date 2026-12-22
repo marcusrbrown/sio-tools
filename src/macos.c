@@ -131,12 +131,14 @@ int rumble_usb(uint8_t port, bool pulse, bool dry_run) {
         return 1;
     }
 
-    // Defer termination until the stop report has been sent.
+    // Defer termination and terminal suspension until after the stop attempt.
     sigset_t mask, previous;
     sigemptyset(&mask);
     sigaddset(&mask, SIGINT);
     sigaddset(&mask, SIGTERM);
     sigaddset(&mask, SIGHUP);
+    sigaddset(&mask, SIGQUIT);
+    sigaddset(&mask, SIGTSTP);
     if (sigprocmask(SIG_BLOCK, &mask, &previous)) {
         perror("Cannot block signals");
         close_dragon(device);

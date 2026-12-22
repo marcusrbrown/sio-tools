@@ -95,7 +95,7 @@ The first byte selects the port. The next two bytes stay zero. The last two cont
 The second report stops both motors. To send the pulse, run `./sio-tools --rumble right`.
 
 The CLI checks the USB report layout before it writes. It attempts to stop after 300 ms or a failed start.
-It defers `SIGINT`, `SIGTERM` and `SIGHUP` until after the stop attempt.
+It defers `SIGINT`, `SIGTERM`, `SIGHUP`, `SIGQUIT` and `SIGTSTP` until after the stop attempt.
 Success means the adapter accepted the reports, not that a controller vibrated.
 
 If vibration continues, run `./sio-tools --stop right`. If the stop fails, unplug the adapter.

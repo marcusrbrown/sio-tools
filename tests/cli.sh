@@ -109,3 +109,17 @@ reject --stdin --stop left
 reject --rumble left --stop right
 reject --rumble right extra
 reject --dry-run
+
+# Link the real rumble path against a recorder, not IOKit. Strip the unused USB reader.
+if [ "$(uname -s)" = Darwin ]; then
+    dir=$(dirname "$0")
+    rumble=$(mktemp "${TMPDIR:-/tmp}/sio-rumble.XXXXXXXX")
+    trap 'rm -f "$rumble"' EXIT
+    cc -std=c11 -Wall -Wextra -Werror -Wl,-dead_strip "$dir/../src/macos.c" "$dir/rumble.c" \
+        -framework CoreFoundation -o "$rumble"
+    result=$("$rumble" 2>&1) || fail "$result"
+    case "$result" in
+        *'Rumble failed'*'Stop failed'*'Unexpected HID descriptor'*) ;;
+        *) fail "missing rumble diagnostics: $result" ;;
+    esac
+fi
