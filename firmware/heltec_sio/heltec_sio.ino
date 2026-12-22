@@ -12,8 +12,8 @@ constexpr uint32_t pollMs = 16;
 static bool spiReady;
 static bool oledReady;
 
-// The measured ACK pulse is only 1.9 us wide. Latch its falling edge even
-// when the CPU has not yet returned from the SPI transfer.
+// ACK measured about 1.9 us on the Dragon and 3.5-3.75 us on the Heltec.
+// Latch the falling edge in case the pulse ends before SPI.transfer returns.
 static volatile bool ackSeen;
 static void ARDUINO_ISR_ATTR onAck() {
     ackSeen = true;
