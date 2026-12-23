@@ -8,17 +8,21 @@ The tested setup uses a DualShock 2, an extension socket and two 4.7 kΩ resisto
 
 ## Build and test
 
-From the repository root, run the host tests without a board:
+From the repository root, run the host tests with GNU Make and a C++17 compiler:
 
 ```sh
-c++ -std=c++17 -Wall -Wextra -Werror tests/heltec.cpp firmware/heltec_sio/inspect.cpp -o "${TMPDIR:-/tmp}/test-heltec-sio"
-"${TMPDIR:-/tmp}/test-heltec-sio"
+make test-heltec
 ```
 
-The test prints `Controller protocol, serial and OLED inspection passed` and exits with status 0.
+The tests run without Arduino CLI or a board. Expect `Controller protocol, serial and OLED inspection passed`.
 
-The tested toolchain uses Arduino CLI 1.5.1 and Espressif core `esp32:esp32@4.0.0`.
-On macOS, Arduino IDE includes `arduino-cli` in `/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/`.
+To compile the sketch, use Arduino CLI and the Espressif core. The tested versions are Arduino CLI 1.5.1 and `esp32:esp32@4.0.0`.
+On macOS, `make firmware` looks for `arduino-cli` on `PATH` first, then in Arduino IDE.
+To use the bundled CLI for the commands below, run:
+
+```sh
+export PATH="$PATH:/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources"
+```
 
 Install the core if needed:
 
@@ -28,11 +32,13 @@ arduino-cli core update-index --additional-urls "$ESP32_INDEX"
 arduino-cli core install esp32:esp32@4.0.0 --additional-urls "$ESP32_INDEX"
 ```
 
-Compile without a board:
+Compile the sketch without uploading it:
 
 ```sh
-arduino-cli compile --fqbn esp32:esp32:heltec_wifi_lora_32_V3 --warnings all firmware/heltec_sio
+make firmware
 ```
+
+The build writes the firmware files to `build/heltec_sio/`. To select another executable, run `make firmware ARDUINO_CLI=/path/to/arduino-cli`.
 
 ## Upload to the board
 
