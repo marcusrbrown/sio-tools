@@ -136,12 +136,15 @@ Each line starts with the status. A dash means no pressed buttons. The `raw` fie
 - `ACK TIMEOUT byte=n` means the board missed an ACK or the line stayed low after byte `n`. The `raw` field holds the `n` bytes received so far.
 - `BAD HEADER`: inspect DATA and CLK.
 - `UNSUPPORTED` shows the unrecognized ID.
-- `SPI ERROR` means the board could not start its SPI bus.
+- `SPI ERROR` means the board could not start its SPI bus or set its clock.
 - If the display fails, the serial port prints `OLED init failed` or `OLED update failed`. Use the serial output.
 
 ### Bus trace
 
 The clock runs at 250 kHz. Decode as SPI mode 3, least significant bit first, with ATT active low.
+The sketch sets CLK high for 35% of each cycle: about 1.4 µs high and 2.6 µs low.
+At 50%, the Heltec sometimes read `41` as `C1` or `5A` as `DA` on a PS1 pad.
+A RAM-only probe read the same pad without those errors at 35%.
 Expect five bytes for digital and nine for analog. The controller acknowledges every byte except the last.
 See the [logic analyzer guide](../../docs/logic-analyzer.md) for tap setup.
 If the analyzer sees ACK but the display shows `NO PAD`, [trace the signal to GPIO5](../../docs/solutions/integration-issues/heltec-no-pad-2026-12-21.md).

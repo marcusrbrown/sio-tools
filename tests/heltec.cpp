@@ -1,4 +1,5 @@
 #include "../firmware/heltec_sio/inspect.h"
+#include "../firmware/heltec_sio/spi_clock.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -50,9 +51,34 @@ static Report replay(const uint8_t (&reply)[N], size_t acks) {
     return result;
 }
 
+static void checkClock(uint32_t sourceHz) {
+    const uint32_t divider = sio::padClockDivider(sourceHz);
+    const uint32_t pre = ((divider >> 18) & 15) + 1;
+    const uint32_t period = ((divider >> 12) & 63) + 1;
+    const uint32_t high = ((divider >> 6) & 63) + 1;
+    assert((divider >> 22) == 0);
+    assert((divider & 63) + 1 == period);
+    assert(sourceHz == 250000 * pre * period);
+    assert(100 * high == 35 * period);
+}
+
 int main() {
+    checkClock(40000000);
+    checkClock(80000000);
+    assert(sio::padClockDivider(40000000) == 0x1d3193); // Measured RAM probe setting.
+    assert(!sio::padClockDivider(0));
+    assert(!sio::padClockDivider(81000000));
+    assert(!sio::padClockDivider(85000000));
+
     const auto digital = replay({0xff, 0x41, 0x5a, 0xff, 0xff}, 4);
     assert(digital.status == Status::Digital && digital.buttons() == 0);
+
+    // D-pad Left and Square use the last bit of each button byte.
+    assert(replay({0xff, 0x41, 0x5a, 0x7f, 0xff}, 4).buttons() == 0x0080);
+    assert(replay({0xff, 0x41, 0x5a, 0xff, 0x7f}, 4).buttons() == 0x8000);
+    assert(replay({0xff, 0xc1}, 1).status == Status::Unsupported);
+    assert(replay({0xff, 0x41, 0xda, 0xff, 0xff}, 4).status == Status::BadHeader);
+
     const auto analog = replay({0xff, 0x73, 0x5a, 0xff, 0xbf, 0x86, 0x7e, 0x7f, 0x86}, 8);
     assert(analog.status == Status::Analog && analog.buttons() == (1 << 14));
     const auto switched = replay({0xff, 0x73, 0x00, 0xff, 0xff, 0x86, 0x7a, 0x7f, 0x86}, 8);
