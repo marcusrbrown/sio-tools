@@ -2,7 +2,7 @@
 #include <SPI.h>
 #include <Wire.h>
 #include "inspect.h"
-
+#include "spi_clock.h"
 #ifndef HELTEC_WIFI_LORA_32_V3
 #error Select Heltec WiFi LoRa 32 (V3) as the target board.
 #endif
@@ -21,7 +21,7 @@ static void ARDUINO_ISR_ATTR onAck() {
 
 struct ControllerBus {
     void select() {
-        SPI.beginTransaction(SPISettings(250000, SPI_LSBFIRST, SPI_MODE3));
+        SPI.beginTransaction(SPISettings(sio::padClockHz, SPI_LSBFIRST, SPI_MODE3));
         digitalWrite(attPin, LOW);
         delayMicroseconds(36);
     }
@@ -111,7 +111,9 @@ void setup() {
     Serial.begin(115200);
     pinMode(ackPin, INPUT_PULLUP);
     attachInterrupt(ackPin, onAck, FALLING);
-    spiReady = SPI.begin(clkPin, dataPin, cmdPin, -1);
+
+    spiReady = sio::beginPadSpi(SPI, getApbFrequency(), clkPin, dataPin, cmdPin);
+
     oledReady = beginOled();
     if (!oledReady) Serial.println("OLED init failed");
 }

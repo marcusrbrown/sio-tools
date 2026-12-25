@@ -31,7 +31,8 @@ test-heltec: build/test-heltec
 	./build/test-heltec
 
 build/test-heltec: tests/heltec.cpp firmware/heltec_sio/inspect.cpp \
-		firmware/heltec_sio/inspect.h firmware/heltec_sio/pad.h Makefile
+		firmware/heltec_sio/inspect.h firmware/heltec_sio/pad.h \
+		firmware/heltec_sio/spi_clock.h Makefile
 	mkdir -p build
 	$(CXX) -std=c++17 -Wall -Wextra -Werror $(CXXFLAGS) \
 		tests/heltec.cpp firmware/heltec_sio/inspect.cpp -o $@

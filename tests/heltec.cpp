@@ -1,4 +1,5 @@
 #include "../firmware/heltec_sio/inspect.h"
+#include "../firmware/heltec_sio/spi_clock.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -50,9 +51,68 @@ static Report replay(const uint8_t (&reply)[N], size_t acks) {
     return result;
 }
 
+// A frequency change in SPIClass discards any custom divider.
+struct SpiStartup {
+    bool beginOk = true;
+    bool acceptsDivider = true;
+    bool begun = false;
+    uint32_t cachedHz = 0;
+    uint32_t divider = 0;
+
+    bool begin(int8_t sck, int8_t miso, int8_t mosi, int8_t ss) {
+        assert(sck == 7 && miso == 4 && mosi == 2 && ss == -1);
+        begun = beginOk;
+        return begun;
+    }
+    void setFrequency(uint32_t hz) {
+        assert(begun);
+        if (hz != cachedHz) divider = 0; // No custom duty cycle.
+        cachedHz = hz;
+    }
+    void setClockDivider(uint32_t value) {
+        assert(begun);
+        if (acceptsDivider) divider = value;
+    }
+    uint32_t getClockDivider() const { return divider; }
+};
+
+static void checkClock(uint32_t sourceHz) {
+    SpiStartup spi;
+    assert(sio::beginPadSpi(spi, sourceHz, 7, 4, 2));
+    spi.setFrequency(sio::padClockHz); // First transaction requests this rate again.
+    const uint32_t divider = spi.getClockDivider();
+    const uint32_t pre = ((divider >> 18) & 15) + 1;
+    const uint32_t period = ((divider >> 12) & 63) + 1;
+    const uint32_t high = ((divider >> 6) & 63) + 1;
+    assert((divider >> 22) == 0);
+    assert((divider & 63) + 1 == period);
+    assert(sourceHz == 250000 * pre * period);
+    assert(100 * high == 35 * period);
+}
+
 int main() {
+    checkClock(40000000);
+    checkClock(80000000);
+    assert(sio::padClockDivider(40000000) == 0x1d3193); // Measured RAM probe setting.
+    assert(!sio::padClockDivider(0));
+    assert(!sio::padClockDivider(85000000));
+
+    SpiStartup badClock, noBus, noReadback;
+    noBus.beginOk = false;
+    noReadback.acceptsDivider = false;
+    assert(!sio::beginPadSpi(badClock, 81000000, 7, 4, 2) && !badClock.begun);
+    assert(!sio::beginPadSpi(noBus, 80000000, 7, 4, 2));
+    assert(!sio::beginPadSpi(noReadback, 80000000, 7, 4, 2));
+
     const auto digital = replay({0xff, 0x41, 0x5a, 0xff, 0xff}, 4);
     assert(digital.status == Status::Digital && digital.buttons() == 0);
+
+    // D-pad Left and Square use the last bit of each button byte.
+    assert(replay({0xff, 0x41, 0x5a, 0x7f, 0xff}, 4).buttons() == 0x0080);
+    assert(replay({0xff, 0x41, 0x5a, 0xff, 0x7f}, 4).buttons() == 0x8000);
+    assert(replay({0xff, 0xc1}, 1).status == Status::Unsupported);
+    assert(replay({0xff, 0x41, 0xda, 0xff, 0xff}, 4).status == Status::BadHeader);
+
     const auto analog = replay({0xff, 0x73, 0x5a, 0xff, 0xbf, 0x86, 0x7e, 0x7f, 0x86}, 8);
     assert(analog.status == Status::Analog && analog.buttons() == (1 << 14));
     const auto switched = replay({0xff, 0x73, 0x00, 0xff, 0xff, 0x86, 0x7a, 0x7f, 0x86}, 8);
@@ -78,6 +138,10 @@ int main() {
     assert(!strcmp(line, "ACK TIMEOUT byte=5 raw=FF735A0000"));
     sio::describe(empty, line);
     assert(!strcmp(line, "NO PAD raw=FF"));
+    Report failed;
+    failed.status = Status::SpiError;
+    sio::describe(failed, line);
+    assert(!strcmp(line, "SPI ERROR raw=-"));
     const auto all = replay({0xff, 0x73, 0x5a, 0, 0, 255, 255, 255, 255}, 8);
     sio::describe(all, line);
     assert(!strcmp(line, "ANALOG buttons=Select,L3,R3,Start,DPadUp,DPadRight,DPadDown,DPadLeft,"
