@@ -18,4 +18,14 @@ constexpr uint32_t padClockDivider(uint32_t sourceHz) {
     return (pre - 1) << 18 | (period - 1) << 12 | (high - 1) << 6 | (period - 1);
 }
 
+template<class Spi>
+bool beginPadSpi(Spi &spi, uint32_t sourceHz, int8_t sck, int8_t miso, int8_t mosi) {
+    const uint32_t divider = padClockDivider(sourceHz);
+    if (divider == 0 || !spi.begin(sck, miso, mosi, -1)) return false;
+    // Cache the rate first or beginTransaction will replace the custom divider.
+    spi.setFrequency(padClockHz);
+    spi.setClockDivider(divider);
+    return spi.getClockDivider() == divider;
+}
+
 } // namespace sio

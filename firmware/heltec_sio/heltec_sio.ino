@@ -112,14 +112,7 @@ void setup() {
     pinMode(ackPin, INPUT_PULLUP);
     attachInterrupt(ackPin, onAck, FALLING);
 
-    const uint32_t divider = sio::padClockDivider(getApbFrequency());
-    spiReady = divider != 0 && SPI.begin(clkPin, dataPin, cmdPin, -1);
-    if (spiReady) {
-        // Cache the rate first or beginTransaction will replace the custom divider.
-        SPI.setFrequency(sio::padClockHz);
-        SPI.setClockDivider(divider);
-        spiReady = SPI.getClockDivider() == divider;
-    }
+    spiReady = sio::beginPadSpi(SPI, getApbFrequency(), clkPin, dataPin, cmdPin);
 
     oledReady = beginOled();
     if (!oledReady) Serial.println("OLED init failed");
