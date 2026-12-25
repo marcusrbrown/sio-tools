@@ -172,7 +172,7 @@ jobs:
           github.event_name != 'issue_comment' ||
           github.event.issue.pull_request == null ||
           steps.prehead.outputs.skip == 'false'
-        uses: fro-bot/agent@f327a8d1b21661dfd3522d7ac482894a1824887e # v0.168.0
+        uses: fro-bot/agent@dbff0001c64674a9801c95de2ded6bcfd8497736 # v0.170.0
         env:
           TASK_PROMPT: >-
             ${{
@@ -214,7 +214,7 @@ jobs:
           persist-credentials: false
 
       - name: Run Fro Bot oversight
-        uses: fro-bot/agent@f327a8d1b21661dfd3522d7ac482894a1824887e # v0.168.0
+        uses: fro-bot/agent@dbff0001c64674a9801c95de2ded6bcfd8497736 # v0.170.0
         with:
           isolate-agent: 'true'
           output-mode: auto
