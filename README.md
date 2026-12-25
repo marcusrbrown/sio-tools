@@ -13,12 +13,18 @@ Never connect the Dragon and the Heltec to the same controller bus. Both drive t
 
 ## Try the CLI without hardware
 
-On macOS, install the Xcode Command Line Tools. From the repository root, build and test the command-line tool:
+On macOS, install the Xcode Command Line Tools. From the repository root, run:
 
 ```sh
-cc -std=c11 -Wall -Wextra -Werror src/main.c src/macos.c -framework IOKit -framework CoreFoundation -o sio-tools
-sh tests/cli.sh
+make
+make test
 ```
+
+`make` builds `./sio-tools`. `make test` checks the Make targets and runs the Heltec host tests.
+On macOS, it also builds and tests the CLI.
+Neither command needs Arduino CLI or a connected device.
+
+To compile the [Heltec firmware](firmware/heltec_sio/README.md#build-and-test) without uploading it, run `make firmware`.
 
 Decode a sample report. `--stdin` reads text instead of opening USB:
 
