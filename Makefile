@@ -1,8 +1,11 @@
-.PHONY: build test test-cli test-heltec firmware
+.PHONY: build test test-cli test-heltec test-make firmware
 
 build: sio-tools
 
-test: test-heltec
+test: test-heltec test-make
+
+test-make:
+	sh tests/make.sh
 
 ifeq ($(shell uname -s),Darwin)
 test: test-cli

@@ -20,7 +20,8 @@ make
 make test
 ```
 
-`make` builds `./sio-tools`. `make test` builds and runs the Heltec host tests and, on macOS, the CLI tests.
+`make` builds `./sio-tools`. `make test` checks the Make targets and runs the Heltec host tests.
+On macOS, it also builds and tests the CLI.
 Neither command needs Arduino CLI or a connected device.
 
 To compile the [Heltec firmware](firmware/heltec_sio/README.md#build-and-test) without uploading it, run `make firmware`.

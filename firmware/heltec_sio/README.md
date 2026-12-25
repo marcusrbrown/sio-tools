@@ -21,7 +21,7 @@ On macOS, `make firmware` looks for `arduino-cli` on `PATH` first, then in Ardui
 To use the bundled CLI for the commands below, run:
 
 ```sh
-export PATH="$PATH:/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources"
+export PATH="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources:$PATH"
 ```
 
 Install the core if needed:
