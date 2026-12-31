@@ -1,5 +1,6 @@
 """CLI routing tests with stand-in sibling modules; no hardware or serial access."""
 import contextlib
+import errno
 import hashlib
 import io
 import os
@@ -85,6 +86,54 @@ class Cli(unittest.TestCase):
         self.assertEqual(self.get(kept), b"old")
         self.assertFalse(os.path.exists(dangling))
 
+    def test_dump_requires_hard_links_in_the_output_folder_before_the_device(self):
+        folder = os.path.join(self.root, "card folder")
+        os.mkdir(folder)
+        out = os.path.join(folder, "new.mcr")
+        attempts = []
+
+        def unsupported(source, target):
+            attempts.append((source, target, os.path.getsize(source)))
+            raise OSError(errno.ENOTSUP, "Operation not supported", source, None, target)
+
+        reader = fake_reader(CARD, CARD)
+        for module in (reader, None):  # None: fails differently if the reader is loaded
+            with mock.patch("os.link", side_effect=unsupported):
+                result = self.dump(module, out)
+            self.assert_failed(result, "hard link")
+            self.assertIn("Operation not supported", result[2])
+            self.assertEqual(os.listdir(folder), [])
+        reader.build_probe.assert_not_called()
+        reader.read_card.assert_not_called()
+        self.assertEqual(len(attempts), 2)
+        for source, target, size in attempts:
+            self.assertEqual(size, 0)
+            for path in (source, target):  # the output's filesystem, never the output
+                self.assertEqual(os.path.dirname(path), folder)
+                self.assertNotEqual(path, out)
+
+    def test_dump_removes_the_hard_link_check_before_building_the_probe(self):
+        folder = os.path.join(self.root, "card folder")
+        os.mkdir(folder)
+        seen = []
+
+        def build():
+            seen.append((link.call_count, os.listdir(folder)))
+            return b"probe"
+
+        reader = fake_reader(CARD, CARD)
+        reader.build_probe.side_effect = build
+        # Creating files and hard links need not imply permission to create folders.
+        with mock.patch("os.mkdir", side_effect=PermissionError(13, "denied")), \
+                mock.patch("os.link", wraps=os.link) as link:
+            code, _, stderr = self.dump(reader, os.path.join(folder, "new.mcr"))
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(seen, [(1, [])])
+        self.assertEqual(os.listdir(folder), ["new.mcr"])
+        preflight, publication = [call.args for call in link.call_args_list]
+        for path in preflight:  # the check must not need a longer path than publication
+            self.assertLessEqual(len(os.fsencode(path)), len(os.fsencode(publication[0])))
+
     def test_dump_never_overwrites_a_destination_created_during_the_read(self):
         def read(port, probe):
             self.put("new.mcr", b"racer")
@@ -121,7 +170,14 @@ class Cli(unittest.TestCase):
         self.assert_failed(self.dump(None), "ps1_reader")
 
     def test_temporary_file_cleanup_failure_is_only_a_warning(self):
-        with mock.patch("os.unlink", side_effect=PermissionError(1, "denied")):
+        unlink = os.unlink
+
+        def fail_publish_cleanup(path, *args, **kwargs):
+            if os.path.exists(self.out):  # fail only after publication
+                raise PermissionError(1, "denied")
+            unlink(path, *args, **kwargs)
+
+        with mock.patch("os.unlink", side_effect=fail_publish_cleanup):
             code, _, stderr = self.dump(fake_reader(CARD, CARD))
         self.assertEqual(code, 0, stderr)
         self.assertEqual(self.get(self.out), CARD)
