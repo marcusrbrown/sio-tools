@@ -30,6 +30,19 @@ def check_destination(path):
     folder = os.path.dirname(path) or "."
     if not (os.path.basename(path) and os.path.isdir(folder) and os.access(folder, os.W_OK)):
         raise ValueError("output must be a new file in an existing, writable directory")
+    check_hard_links(folder)
+
+
+def check_hard_links(folder):
+    """Test the link needed to publish a backup without overwriting a file."""
+    with tempfile.NamedTemporaryFile(dir=folder, prefix=".ps1-") as source:
+        link = source.name + ".link"
+        try:
+            os.link(source.name, link)
+        except OSError as error:
+            raise ValueError(f"cannot create a hard link ({error.strerror}). "
+                             "Choose another output folder.") from None
+        os.unlink(link)  # Only remove a link we successfully created.
 
 
 def check_reads(first, second):

@@ -131,6 +131,42 @@ class InventoryTest(unittest.TestCase):
         self.assertIn("A?[2J", output)
         self.assertIn("?X??]0;", output)
 
+    def assert_titles(self, cases):
+        for raw, expected in cases:
+            with self.subTest(raw):
+                card = Card()
+                card.file(1)
+                card.title(1, raw)
+                self.assertEqual(
+                    card.show().splitlines()[0],
+                    f"Block 1: active, SYNTH-SAVE, title: {expected}",
+                )
+
+    def test_titles_decode_vendor_extensions_beside_standard_shift_jis(self):
+        self.assert_titles([
+            (b"\x82\x65\x82\x65\x87\x5a", "FFVII"),
+            (b"\x87\x40", "1"),
+            (b"\xfb\xfc", "\u9ad9"),
+            # 81 60 stays WAVE DASH; cp932 would turn it into an ASCII tilde.
+            (b"\x81\x60\x87\x5a\x81\x60\xfb\xfc", "\u301cVII\u301c\u9ad9"),
+            (b"\x87\x5a\x81\x40\x00\x87\x40", "VII"),
+        ])
+
+    def test_malformed_title_bytes_are_still_replaced(self):
+        self.assert_titles([
+            (b"A\x87", "A\ufffd"),
+            (b"A\x87\x00Z", "A\ufffd"),
+            (b"\x80A", "\ufffdA"),
+            (b"\x85\x40B", "\ufffd@B"),
+            (b"\xf0\x40C", "\ufffd@C"),  # cp932 user-defined area
+            (b"A" * 63 + b"\x87\x5a", "A" * 63 + "\ufffd"),  # cut by the field
+        ])
+
+    def test_filenames_stay_ascii(self):
+        card = Card()
+        card.file(1, name=b"A\x87\x5a")
+        self.assertIn("active, A\ufffdZ, title:", card.show())
+
     def assert_invalid(self, message, change):
         card = Card()
         card.file(1, 2, 3, name=b"SECRETNAME")

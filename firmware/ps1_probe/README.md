@@ -11,7 +11,8 @@ Use a raw 128 KiB image, not a single exported save. No board, Arduino tools or 
 python3 tools/ps1_card.py list "$HOME/card.mcr"
 ```
 
-The listing shows the blocks, filename and title for each active save. It decodes titles from Shift-JIS.
+The listing shows the blocks, filename and title for each active save.
+It uses Shift-JIS for standard title characters and CP932 for NEC and IBM extensions.
 Deleted entries count as free space. Their old titles can remain after deletion and do not prove that the saves still work.
 
 The tool rejects invalid directory checksums, broken block chains and images with remapped sectors.
@@ -66,6 +67,7 @@ Unplug the Heltec first when you finish.
 
 Close other serial monitors. Identify the serial port for your V3 board. The USB ID alone cannot identify the board.
 Replace the example port below. Choose a new file in a private directory on a filesystem that supports hard links.
+Before it builds the probe or opens the port, `dump` tests a temporary hard link in that directory.
 
 ```sh
 "$PYTHON" tools/ps1_card.py dump --port /dev/cu.usbserial-0001 "$HOME/card.mcr"
