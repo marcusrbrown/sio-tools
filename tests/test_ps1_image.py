@@ -101,6 +101,27 @@ class InventoryTest(unittest.TestCase):
         card.frame(3, struct.pack("<IIH", 0x53, 12345, 0xFFFF) + b"\x1b" * 117)
         self.assertIn("Active files: 1", card.show())
 
+    def test_outer_spaces_in_filenames_are_kept_and_quoted_unambiguously(self):
+        card = Card()
+        names = [b"SAVE", b"SAVE ", b" SAVE", b'"SAVE "', b'A "B" C']
+        for block, name in enumerate(names, 1):
+            card.file(block, name=name)
+        card.title(1, b"  PADDED  ")
+        card.entry(6, 0xA1, name=b"GONE ")
+        lines = card.show().splitlines()
+        self.assertEqual(
+            lines[:6],
+            [
+                "Block 1: active, SAVE, title: PADDED",
+                'Block 2: active, "SAVE ", title: (no title)',
+                'Block 3: active, " SAVE", title: (no title)',
+                r'Block 4: active, "\"SAVE \"", title: (no title)',
+                'Block 5: active, A "B" C, title: (no title)',
+                "Block 6: deleted remnant (not proven recoverable), free, "
+                '"GONE ", title: (no title)',
+            ],
+        )
+
     def test_hostile_text_is_printable(self):
         card = Card()
         card.file(1, name=b"A\x1b[2J\x9b\n")

@@ -30,12 +30,21 @@ def _text(raw: bytes, encoding: str) -> str:
     """Decode NUL-terminated card text, never passing control codes through."""
     text = raw.split(b"\0", 1)[0].decode(encoding, "replace")
     text = unicodedata.normalize("NFKC", text)
-    return "".join(c if c.isprintable() else "?" for c in text).strip()
+    return "".join(c if c.isprintable() else "?" for c in text)
+
+
+def _name(name: str) -> str:
+    """Format a filename, quoting it where outer spaces would be ambiguous."""
+    # A leading quote is also quoted, so no plain name can mimic a quoted one.
+    if name != name.strip() or name.startswith('"'):
+        escaped = name.replace("\\", "\\\\").replace('"', '\\"')
+        return f'"{escaped}"'
+    return name or "(no name)"
 
 
 def _title(image: bytes, block: int) -> str:
     head = image[block * BLOCK_SIZE:block * BLOCK_SIZE + FRAME_SIZE]
-    title = _text(head[4:68], "shift_jis") if head[:2] == b"SC" else ""
+    title = _text(head[4:68], "shift_jis").strip() if head[:2] == b"SC" else ""
     return title or "(no title)"
 
 
@@ -109,7 +118,7 @@ def inventory(image: bytes) -> str:
     lines = []
     free = 0
     for block, (state, _, _, name) in entries.items():
-        name = name or "(no name)"
+        name = _name(name)
         if block in chains:
             numbers = ",".join(map(str, chains[block]))
             label = "Blocks" if len(chains[block]) > 1 else "Block"
