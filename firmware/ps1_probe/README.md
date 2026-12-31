@@ -104,4 +104,5 @@ To include it, use the interpreter from the [Heltec setup](#prepare-the-heltec):
 make test-ps1 PYTHON="$PYTHON"
 ```
 
-CI also compiles and links the RAM probe with the ESP32 core. It does not load the probe onto a board.
+CI installs esptool 5.7.0 in a temporary virtual environment and runs the tests with it, including the loader handoff test.
+It also builds the RAM probe with the ESP32 core and validates the image. It does not load the probe onto a board.

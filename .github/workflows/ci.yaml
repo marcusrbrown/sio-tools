@@ -57,8 +57,13 @@ jobs:
           sh -n tests/make.sh
           shellcheck tests/cli.sh tests/make.sh
 
+      - name: Install esptool in a private environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ps1"
+          "$RUNNER_TEMP/ps1/bin/python" -m pip install 'esptool==5.7.0'
+
       - name: Host tests
-        run: make test
+        run: make test PYTHON="$RUNNER_TEMP/ps1/bin/python"
 
       - name: Set up Arduino CLI
         uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
@@ -78,10 +83,10 @@ jobs:
             --build-path "$RUNNER_TEMP/heltec-sio-build" \
             firmware/heltec_sio
 
-      - name: Build PS1 probe
+      - name: Build and validate PS1 probe RAM image
         env:
           PYTHONPATH: tools
         run: |
           data="$(arduino-cli config get directories.data)"
           ESP32_TOOLS="$data/packages/esp32/tools" \
-            python3 -c 'from ps1_reader import compile_probe_elf; compile_probe_elf()'
+            "$RUNNER_TEMP/ps1/bin/python" -c 'from ps1_reader import build_probe; print(f"PS1 probe RAM image: {len(build_probe())} bytes")'
