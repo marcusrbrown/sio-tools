@@ -26,9 +26,33 @@ def _frame(image: bytes, number: int, label: str) -> bytes:
     return frame
 
 
+def _shift_jis(raw: bytes) -> str:
+    """Use CP932 only for extensions. It remaps some standard characters, including 〜."""
+    parts = []
+    while True:
+        try:
+            parts.append(raw.decode("shift_jis"))
+            return "".join(parts)
+        except UnicodeDecodeError as error:
+            parts.append(raw[:error.start].decode("shift_jis"))
+            pair = raw[error.start:error.start + 2]
+            char = pair.decode("cp932", "replace")
+            # One printable character from two bytes; this excludes user-defined ones.
+            if len(pair) == 2 and len(char) == 1 and char.isprintable():
+                parts.append(char)
+                raw = raw[error.start + 2:]
+            else:
+                parts.append("\ufffd")
+                raw = raw[error.end:]
+
+
 def _text(raw: bytes, encoding: str) -> str:
     """Decode NUL-terminated card text, never passing control codes through."""
-    text = raw.split(b"\0", 1)[0].decode(encoding, "replace")
+    raw = raw.split(b"\0", 1)[0]
+    if encoding == "shift_jis":
+        text = _shift_jis(raw)
+    else:
+        text = raw.decode(encoding, "replace")
     text = unicodedata.normalize("NFKC", text)
     return "".join(c if c.isprintable() else "?" for c in text)
 
