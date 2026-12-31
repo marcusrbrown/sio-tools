@@ -8,6 +8,7 @@
 #include "soc/spi_struct.h"
 #include "soc/system_struct.h"
 #include "../heltec_sio/spi_clock.h"
+#include "go.h"
 #include "sector.h"
 
 namespace {
@@ -31,6 +32,11 @@ static bool ready() {
     }
     return true;
 }
+
+struct HostLink {
+    bool receive(uint8_t &byte) { return uart_rx_one_char(&byte) == ETS_OK; }
+    void pause(unsigned us) { ets_delay_us(us); }
+};
 
 struct CardBus {
     void select() {
@@ -139,8 +145,8 @@ static void dump(CardBus &bus) {
 } // namespace
 
 extern "C" [[noreturn]] void start() {
-    ets_delay_us(120000);
-    if (ets_get_cpu_frequency() == ticksPerUs && setup()) {
+    HostLink host;
+    if (sio::waitForGo(host) && ets_get_cpu_frequency() == ticksPerUs && setup()) {
         uart_tx_one_char('R');
         uart_tx_one_char('\n');
         ets_delay_us(250000); // Let the host start a logic capture.

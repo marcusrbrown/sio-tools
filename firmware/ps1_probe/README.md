@@ -72,7 +72,10 @@ Replace the example port below. Choose a new file in a private directory on a fi
 ```
 
 The command builds the probe from source and loads it into RAM at 115200 baud for each of two passes.
-Each pass reads sectors 0 through 1023. The probe sends only the PS1 read command (`81 52`).
+After the loader returns, the host sends `G` over USB serial. The probe waits up to about three seconds for that byte.
+If the first byte differs or the wait expires, the probe stops without selecting the card.
+
+Each pass reads sectors 0 through 1023. The probe sends only the PS1 read command (`81 52`) to the card.
 The host checks each sector address, checksum and end marker. It requests a board reset after each pass.
 
 The command saves one new file only if both images match and the `MC` header and its checksum are valid.
@@ -92,4 +95,11 @@ mkdir -p build
 c++ -std=c++17 -Wall -Wextra -Werror tests/ps1_sector.cpp -o build/test-ps1-sector
 ./build/test-ps1-sector
 PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ps1_*.py'
+```
+
+Without esptool, the Python suite skips the loader handoff test.
+To include it, use the interpreter from the [Heltec setup](#prepare-the-heltec):
+
+```sh
+PYTHONPATH=tools "$PYTHON" -m unittest discover -s tests -p 'test_ps1_*.py'
 ```

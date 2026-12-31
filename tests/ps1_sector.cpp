@@ -1,3 +1,4 @@
+#include "../firmware/ps1_probe/go.h"
 #include "../firmware/ps1_probe/sector.h"
 
 #include <assert.h>
@@ -111,7 +112,49 @@ static void expectHeader(Card card, bool valid) {
     assert(sio::validMcHeader(frame) == valid);
 }
 
+// The host's side of the serial line: one byte, arriving at a chosen time.
+struct Host {
+    uint64_t arrivesUs;
+    uint8_t value;
+    uint64_t nowUs = 0;
+    bool taken = false;
+
+    bool receive(uint8_t &byte) {
+        if (taken || nowUs < arrivesUs) return false;
+        taken = true;
+        byte = value;
+        return true;
+    }
+    void pause(unsigned us) {
+        nowUs += us;
+        assert(us && nowUs <= 4000000);
+    }
+};
+
+static void expectGo() {
+    // Ready at once, and after a host pause far longer than any fixed delay.
+    for (uint64_t at : {0u, 500000u, 2900000u}) {
+        Host host{at, 'G'};
+        assert(sio::waitForGo(host));
+        assert(host.taken && host.nowUs >= at && host.nowUs < at + 1000);
+    }
+    // The first byte decides: nothing but G starts the probe.
+    for (unsigned value : {0x00u, 0x0au, 0x0du, 0x46u, 0x48u, 0x67u, 0xc0u, 0xffu}) {
+        Host host{500000, uint8_t(value)};
+        assert(!sio::waitForGo(host));
+        assert(host.taken && host.nowUs < 501000);
+    }
+    // Silence, or a G that comes too late, gives up after about 3 s.
+    for (uint64_t at : {uint64_t(3100000), ~uint64_t(0)}) {
+        Host host{at, 'G'};
+        assert(!sio::waitForGo(host));
+        assert(!host.taken && host.nowUs >= 2900000 && host.nowUs <= 3100000);
+    }
+}
+
 int main() {
+    expectGo();
+
     // Every address: command bytes, echo, checksum coverage, and header only at 0.
     for (unsigned sector = 0; sector < 1024; ++sector) {
         expectHeader(Card(sector), sector == 0);

@@ -8,6 +8,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from functools import reduce
 from hashlib import sha256
+from importlib.util import find_spec
 from operator import xor
 from pathlib import Path
 from unittest import mock
@@ -51,14 +52,31 @@ def image(data=b"\x36\x41\x00\x00" * 8, entry=BASE + 4, addr=BASE, chip=9, segme
 
 
 class Serial:
-    """Delivers `data` in small pieces; an empty read costs one timeout of fake time."""
+    """A probe behind a port: silent until it gets G, then `data` in small pieces.
 
-    def __init__(self, data, piece=97, error=None):
+    An empty read costs one timeout of fake time.
+    """
+
+    def __init__(self, data, piece=97, error=None, sent=1, write_error=None):
         self.data, self.piece, self.error = io.BytesIO(data), piece, error
+        self.sent, self.write_error = sent, write_error
         self.timeout, self.now, self.closed = 0.0, 0.0, False
+        self.write_timeout, self.events = None, []
+        self.started = False
+
+    def write(self, data):
+        self.events.append(("write", data, self.write_timeout))
+        if self.write_error:
+            raise self.write_error
+        self.started = self.sent == 1 and data == b"G"
+        return self.sent
+
+    def writes(self):
+        return [event for event in self.events if event[0] == "write"]
 
     def read_until(self, *, size):
-        part = self.data.readline(min(size, self.piece))
+        self.events.append("read")
+        part = self.data.readline(min(size, self.piece)) if self.started else b""
         if not part:
             if self.error:
                 raise self.error
@@ -76,6 +94,28 @@ class Trickle(Serial):
     def read_until(self, *, size):
         self.now += 1.0
         return b"0"
+
+
+class Queued(Serial):
+    """One receive queue: the late ROM reply, then what the first G makes the probe send."""
+
+    ROM = b"\x01\x06\x04\x00" + bytes(8)
+
+    def __init__(self):
+        super().__init__(b"\xc0" + self.ROM + b"\xc0")
+
+    def write(self, data):
+        waiting_for_go = not self.started
+        sent = super().write(data)
+        if waiting_for_go and self.started:
+            at = self.data.tell()
+            self.data.seek(0, io.SEEK_END)
+            self.data.write(stream())
+            self.data.seek(at)
+        return sent
+
+    def inWaiting(self):
+        return len(self.data.getvalue()) - self.data.tell()
 
 
 class Bench:
@@ -172,6 +212,48 @@ class ReadCardTest(unittest.TestCase):
             with self.subTest(name):
                 bench = self.fails(stream(), "ESP32-S3 ROM", **options)
                 bench.load.assert_not_called()
+                self.assertEqual(bench.serial.writes(), [])
+
+    def test_one_go_byte_after_load_and_before_reading(self):
+        bench = Bench(Serial(stream()))
+        bench.load.side_effect = lambda *a: bench.serial.events.append("load")
+        self.assertTrue(bench.run() == IMAGE, "image differs")
+        self.assertEqual(bench.serial.events[:3], ["load", ("write", b"G", 1.0), "read"])
+        self.assertEqual(len(bench.serial.writes()), 1)
+
+    @unittest.skipUnless(find_spec("esptool"), "needs esptool's Python")
+    def test_probe_output_survives_the_rom_loaders_read_ahead(self):
+        from esptool.loader import slip_reader  # the real one; Bench fakes the rest
+
+        for name, early in [("host", False), ("control: G before the last ROM read", True)]:
+            with self.subTest(name):
+                bench, replies = Bench(Queued()), []
+
+                def last_rom_read(esp, probe):
+                    if early:
+                        esp._port.write(b"G")
+                    replies.append(next(slip_reader(esp._port, lambda _: None)))
+
+                bench.load.side_effect = last_rom_read
+                if early:  # the reader takes the probe's output and drops it
+                    with self.assertRaisesRegex(RuntimeError, "start marker: no data"):
+                        bench.run()
+                else:
+                    self.assertTrue(bench.run() == IMAGE, "image differs")
+                self.assertEqual(replies, [Queued.ROM])
+
+    def test_failed_go_byte_is_not_retried_or_followed_by_a_read(self):
+        for name, options, error, pattern in [
+            ("short write", {"sent": 0}, RuntimeError, "start byte"),
+            ("write timeout", {"write_error": OSError("Write timeout")}, OSError, "Write timeout"),
+            ("interrupt", {"write_error": KeyboardInterrupt()}, KeyboardInterrupt, ""),
+        ]:
+            with self.subTest(name):
+                bench = Bench(Serial(stream(), **options))
+                with self.assertRaisesRegex(error, pattern):
+                    bench.run()
+                self.assertEqual(bench.serial.events, [("write", b"G", 1.0)])
+                self.assert_restored(bench)
 
     def test_corrupt_wire_bytes(self):
         for index, pattern in [
@@ -203,7 +285,7 @@ class ReadCardTest(unittest.TestCase):
     def test_malformed_streams(self):
         one = FRAMES[1]
         for name, data, pattern in [
-            ("setup failed", b"E\n", "setup"),
+            ("setup failed", b"E\n", "setup.*serial handoff"),
             ("no start", stream(head=b""), "start marker"),
             ("boot noise", stream(head=b"ESP-ROM:x\nR\n"), "start marker"),
             ("abort", b"R\n" + FRAMES[0] + b"E\n", "sector 1: .*aborted"),
@@ -244,11 +326,14 @@ class ReadCardTest(unittest.TestCase):
                 self.assert_restored(bench)
 
     def test_load_failure_still_restores(self):
-        bench = Bench(Serial(b""))
-        bench.load.side_effect = RuntimeError("Failed to write to target RAM")
-        with self.assertRaisesRegex(RuntimeError, "target RAM"):
-            bench.run()
-        self.assert_restored(bench)
+        for error in (RuntimeError("Failed to write to target RAM"), KeyboardInterrupt()):
+            with self.subTest(type(error).__name__):
+                bench = Bench(Serial(b""))
+                bench.load.side_effect = error
+                with self.assertRaises(type(error)):
+                    bench.run()
+                self.assertEqual(bench.serial.events, [])
+                self.assert_restored(bench)
 
     def test_connect_failure(self):
         bench = Bench(Serial(b""))

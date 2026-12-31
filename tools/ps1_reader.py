@@ -148,12 +148,19 @@ def _sector(line: bytes, sector: int) -> bytes:
     return raw[10:138]
 
 
+def _go(serial) -> None:
+    """Start the probe only after the ROM loader stops reading from the port."""
+    serial.write_timeout = 1.0
+    if serial.write(b"G") != 1:
+        raise RuntimeError("could not send the start byte to the probe")
+
+
 def _receive(serial) -> bytes:
     serial.timeout = 0.18
     deadline = monotonic() + TOTAL
     first = _line(serial, deadline, "start marker")
     if first == b"E":
-        raise RuntimeError("probe setup failed (CPU clock, SPI or idle bus lines); check card wiring")
+        raise RuntimeError("probe setup failed: check the serial handoff, CPU clock and SPI wiring")
     if first != b"R":
         raise RuntimeError("probe did not send the start marker")
     data = bytearray()
@@ -188,6 +195,7 @@ def read_card(port: str, probe: bytes) -> bytes:
             raise RuntimeError("expected an ESP32-S3 ROM loader; nothing was loaded")
         with _quiet():
             load_ram(esp, probe)
+        _go(esp._port)
         return _receive(esp._port)  # Keep the same serial connection after loading RAM.
     except BaseException as error:
         failure = error
