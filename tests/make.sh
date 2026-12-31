@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 make_bin=$(command -v make)
-unset MAKEFLAGS MFLAGS MAKELEVEL MAKEFILES GNUMAKEFLAGS ARDUINO_CLI
+unset MAKEFLAGS MFLAGS MAKELEVEL MAKEFILES GNUMAKEFLAGS ARDUINO_CLI PYTHON
 stubs=$(mktemp -d "${TMPDIR:-/tmp}/sio-make.XXXXXXXX")
 trap 'rm -rf "$stubs"' EXIT
 mkdir "$stubs/Darwin" "$stubs/Linux" "$stubs/cli"
@@ -30,6 +30,18 @@ if out=$(PATH="$stubs/Linux" "$make_bin" test-cli 2>&1); then
     fail 'test-cli succeeded outside macOS'
 fi
 has 'requires macOS'
+
+python='/opt/my tools/python3'
+unittest="-m unittest discover -s tests -p 'test_ps1_*.py'"
+for os in Darwin Linux; do
+    plan "$stubs/$os" test "PYTHON=$python"
+    has './build/test-heltec'; has './build/test-ps1-sector'
+    has "PYTHONPATH=tools \"$python\" $unittest"
+    plan "$stubs/$os" test-ps1
+    has 'tests/ps1_sector.cpp -o build/test-ps1-sector'; has './build/test-ps1-sector'
+    has "PYTHONPATH=tools \"python3\" $unittest"
+    lacks arduino; lacks '/dev/'; lacks '-o sio-tools'; lacks 'tests/cli.sh'
+done
 
 bundled='/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli'
 custom='/opt/my tools/arduino-cli'
