@@ -63,8 +63,8 @@ def _run(command, cwd) -> str:
     return done.stdout
 
 
-def build_probe() -> bytes:
-    """Compile the checked-in probe in a temporary directory and return its RAM image."""
+def compile_probe_elf() -> bytes:
+    """Compile and link the checked-in probe in a temporary directory and return its ELF."""
     tools = Path(os.environ.get("ESP32_TOOLS") or TOOLS).expanduser().resolve()
     xtensa = f"{tools}/esp-x32/2512/bin/xtensa-esp32s3-elf"
     sdk = tools / "esp32s3-libs" / "4.0.0"
@@ -77,7 +77,12 @@ def build_probe() -> bytes:
         undefined = _run([f"{xtensa}-nm", "-u", "probe.elf"], work).strip()
         if undefined:
             raise RuntimeError(f"probe has undefined symbols: {undefined}")
-        elf = Path(work, "probe.elf").read_bytes()
+        return Path(work, "probe.elf").read_bytes()
+
+
+def build_probe() -> bytes:
+    """Compile the checked-in probe and return its RAM image."""
+    elf = compile_probe_elf()
     try:
         from esptool.cmds import elf2image
     except ImportError as error:

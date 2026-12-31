@@ -90,18 +90,18 @@ See the [read protocol](https://psx-spx.consoledev.net/controllersandmemorycards
 
 ## Test without hardware
 
-Run the card tests with a C++17 compiler and Python. They use synthetic replies and images, not your saves.
+Run the card tests with GNU Make, a C++17 compiler and Python 3.10 or later.
+They use synthetic replies and images, not your saves. `make test` also runs these tests.
 
 ```sh
-mkdir -p build
-c++ -std=c++17 -Wall -Wextra -Werror tests/ps1_sector.cpp -o build/test-ps1-sector
-./build/test-ps1-sector
-PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ps1_*.py'
+make test-ps1
 ```
 
-Without esptool, the Python suite skips the loader handoff test.
+Without the esptool Python module, the suite skips the loader handoff test.
 To include it, use the interpreter from the [Heltec setup](#prepare-the-heltec):
 
 ```sh
-PYTHONPATH=tools "$PYTHON" -m unittest discover -s tests -p 'test_ps1_*.py'
+make test-ps1 PYTHON="$PYTHON"
 ```
+
+CI also compiles and links the RAM probe with the ESP32 core. It does not load the probe onto a board.

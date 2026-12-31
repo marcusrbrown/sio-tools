@@ -5,7 +5,7 @@ import subprocess
 import sys
 import types
 import unittest
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from functools import reduce
 from hashlib import sha256
 from importlib.util import find_spec
@@ -362,8 +362,9 @@ class ReadCardTest(unittest.TestCase):
 
 
 class BuildProbeTest(unittest.TestCase):
-    def build(self, outputs=None, built=None, tools="/fake/tools"):
-        """Run build_probe with a fake toolchain; `outputs` maps tool suffix to (code, text)."""
+    @contextmanager
+    def toolchain(self, modules, outputs=None, tools="/fake/tools"):
+        """Fake the toolchain; `outputs` maps tool suffix to (code, text)."""
         self.commands = []
 
         def run(command, **kwargs):
@@ -374,11 +375,16 @@ class BuildProbeTest(unittest.TestCase):
             code, text = (outputs or {}).get(tool, (0, ""))
             return subprocess.CompletedProcess(command, code, text, text)
 
+        with mock.patch.dict(sys.modules, modules), mock.patch.dict("os.environ", {"ESP32_TOOLS": tools}), \
+                mock.patch("subprocess.run", run):
+            yield
+
+    def build(self, outputs=None, built=None):
+        """Run build_probe with the fake toolchain and a fake esptool."""
         convert = mock.Mock(return_value=image() if built is None else built)
         cmds = types.SimpleNamespace(elf2image=convert)
         modules = {"esptool": types.SimpleNamespace(cmds=cmds), "esptool.cmds": cmds}
-        with mock.patch.dict(sys.modules, modules), mock.patch.dict("os.environ", {"ESP32_TOOLS": tools}), \
-                mock.patch("subprocess.run", run):
+        with self.toolchain(modules, outputs):
             result = ps1_reader.build_probe()
         convert.assert_called_once_with(b"synthetic elf", "esp32s3")
         return result
@@ -392,6 +398,14 @@ class BuildProbeTest(unittest.TestCase):
                      str(root / "probe.cpp"), str(root / "ram.ld")):
             self.assertIn(part, compile_)
         self.assertTrue(symbols[0].endswith("-nm"))
+
+    def test_compile_needs_no_esptool_and_still_checks_symbols(self):
+        absent = dict.fromkeys(("esptool", "esptool.cmds", "serial"))  # None makes import fail
+        with self.toolchain(absent):
+            self.assertEqual(ps1_reader.compile_probe_elf(), b"synthetic elf")
+        with self.toolchain(absent, {"nm": (0, "U memcpy")}):
+            with self.assertRaisesRegex(RuntimeError, "undefined.*memcpy"):
+                ps1_reader.compile_probe_elf()
 
     def test_build_failures(self):
         for name, kwargs, error, pattern in [

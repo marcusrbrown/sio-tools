@@ -54,14 +54,11 @@ jobs:
       - name: Shell syntax and ShellCheck
         run: |
           sh -n tests/cli.sh
-          shellcheck tests/cli.sh
+          sh -n tests/make.sh
+          shellcheck tests/cli.sh tests/make.sh
 
-      - name: Firmware host tests
-        run: |
-          c++ -std=c++17 -Wall -Wextra -Werror \
-            tests/heltec.cpp firmware/heltec_sio/inspect.cpp \
-            -o "$RUNNER_TEMP/test-heltec-sio"
-          "$RUNNER_TEMP/test-heltec-sio"
+      - name: Host tests
+        run: make test
 
       - name: Set up Arduino CLI
         uses: arduino/setup-arduino-cli@b3cda96fddef6af6c56b4c5efb5c47e2357935db # v2.1.0
@@ -80,3 +77,11 @@ jobs:
             --warnings all \
             --build-path "$RUNNER_TEMP/heltec-sio-build" \
             firmware/heltec_sio
+
+      - name: Build PS1 probe
+        env:
+          PYTHONPATH: tools
+        run: |
+          data="$(arduino-cli config get directories.data)"
+          ESP32_TOOLS="$data/packages/esp32/tools" \
+            python3 -c 'from ps1_reader import compile_probe_elf; compile_probe_elf()'
