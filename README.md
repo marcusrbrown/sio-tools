@@ -1,12 +1,14 @@
 # sio-tools
 
 Read PS1 and PS2 controllers with a Dragon USB adapter or a Heltec WiFi LoRa 32 V3.
-Both setups work with a DualShock 2 in digital and analog modes. Neither accesses memory cards.
+Both setups work with a DualShock 2 in digital and analog modes.
+A separate Heltec tool backs up PS1 memory cards and lists saves. The Dragon cannot read cards.
 
 | Goal | Setup |
 |---|---|
 | Read two ports, record input or test rumble | [Dragon USB adapter on macOS](#read-a-controller) |
 | Inspect one controller without a computer | [Heltec V3 firmware and wiring](firmware/heltec_sio/README.md) |
+| Back up a PS1 card or list saves in a raw image | [Read-only PS1 card tool](firmware/ps1_probe/README.md) |
 | Compare USB reports with signals on the wire | [Logic analyzer guide](docs/logic-analyzer.md) |
 
 Never connect the Dragon and the Heltec to the same controller bus. Both drive the signal lines.

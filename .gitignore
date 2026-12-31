@@ -4,3 +4,6 @@
 /capture.hex
 /capture-*.hex
 /*.sr
+*.mcr
+*.uart
+__pycache__/
